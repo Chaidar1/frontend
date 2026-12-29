@@ -5,6 +5,7 @@ import api from "../../services/api";
 import AdminLayout from "../../components/admin/AdminLayout";
 import HeroPhotoModal from "../../components/admin/HeroPhotoModal";
 import ResumeUploadModal from "../../components/admin/ResumeUploadModal";
+import { sortProjects } from "../../utils/sortProjects";
 
 // ---------------------------------------------------------------------------
 // Komponen SVG Chart — render polyline dari data harian analytics
@@ -249,7 +250,7 @@ export default function Dashboard() {
     ["PENGALAMAN", String(totalExperiences), "riwayat kerja"],
   ];
 
-  const recentProjects = (projects || []).slice(0, 4);
+  const recentProjects = sortProjects(projects).slice(0, 4);
   const recentMessages = (messages || []).slice(0, 3);
 
   return (

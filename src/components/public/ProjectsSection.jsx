@@ -1,6 +1,7 @@
 import { useState } from "react";
 import useFetch from "../../hooks/useFetch";
 import { resolveImageUrl } from "../../services/api";
+import { sortProjects } from "../../utils/sortProjects";
 
 const CATEGORIES = [
   { value: "all", label: "Semua" },
@@ -20,7 +21,7 @@ export default function ProjectsSection() {
   const [filter, setFilter] = useState("all");
   const [showAll, setShowAll] = useState(false);
 
-  const visible = (projects || []).filter(
+  const visible = sortProjects(projects).filter(
     (p) => p.is_published && (filter === "all" || p.category === filter)
   );
 

@@ -1169,6 +1169,14 @@ html {
   overflow-x: auto;
 }
 
+.project-order-hint {
+  padding: 12px 22px;
+  border-bottom: 1px solid rgba(232, 185, 60, 0.12);
+  color: var(--muted);
+  font-size: 12px;
+  background: rgba(232, 185, 60, 0.03);
+}
+
 .table-row {
   min-width: 680px;
   min-height: 60px;
@@ -1179,6 +1187,96 @@ html {
   gap: 14px;
   border-bottom: 1px solid rgba(232, 185, 60, 0.1);
   font-size: 12px;
+}
+
+.project-table-ordered .table-row {
+  min-width: 780px;
+  grid-template-columns: 168px 2fr 1fr 0.75fr 1.05fr;
+}
+
+.project-draggable-row {
+  transition: background 140ms ease, opacity 140ms ease, box-shadow 140ms ease;
+}
+
+.project-draggable-row.is-dragging {
+  opacity: 0.45;
+  background: rgba(232, 185, 60, 0.06);
+}
+
+.project-draggable-row.is-drag-over {
+  box-shadow: inset 0 2px 0 var(--gold-bright);
+  background: rgba(232, 185, 60, 0.09);
+}
+
+.project-order-cell {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.project-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 32px;
+  color: var(--muted);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  cursor: grab;
+  user-select: none;
+}
+
+.project-drag-handle:hover {
+  color: var(--gold);
+}
+
+.project-order-select {
+  min-width: 58px;
+  height: 32px;
+  padding: 0 6px;
+  border: 1px solid rgba(232, 185, 60, 0.35);
+  background: var(--panel-2);
+  color: var(--gold);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.project-order-select:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.project-order-arrows {
+  display: flex;
+  gap: 4px;
+}
+
+.project-order-arrows button {
+  width: 28px;
+  height: 32px;
+  padding: 0;
+  border: 1px solid rgba(232, 185, 60, 0.35);
+  background: var(--panel-2);
+  color: var(--gold);
+  font-family: "JetBrains Mono", monospace;
+  font-size: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.project-order-arrows button:hover:not(:disabled) {
+  background: var(--gold);
+  color: #090909;
+}
+
+.project-order-arrows button:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
 }
 
 .table-head {

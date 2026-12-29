@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import api, { resolveImageUrl } from "../../services/api";
 import AdminLayout from "../../components/admin/AdminLayout";
+import { sortProjects } from "../../utils/sortProjects";
 
 const EMPTY = {
   title: "",
@@ -11,6 +12,7 @@ const EMPTY = {
   image_url: "",
   demo_url: "",
   repo_url: "",
+  order: 1,
   is_featured: false,
   is_published: true,
 };
@@ -30,8 +32,13 @@ function slugify(text) {
     .replace(/-+/g, "-");
 }
 
+function hasOrderField(list) {
+  return Array.isArray(list) && list.length > 0 && typeof list[0]?.order === "number";
+}
+
 export default function ManageProjects() {
   const [items, setItems] = useState([]);
+  const [backendSupportsOrder, setBackendSupportsOrder] = useState(true);
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -39,16 +46,29 @@ export default function ManageProjects() {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
+  const [reordering, setReordering] = useState(false);
+  const [dragIndex, setDragIndex] = useState(null);
+  const [dragOverIndex, setDragOverIndex] = useState(null);
   const fileInputRef = useRef(null);
+
+  const applyLoaded = (data) => {
+    const sorted = sortProjects(data);
+    setItems(sorted);
+    if (Array.isArray(data) && data.length > 0) {
+      setBackendSupportsOrder(hasOrderField(data));
+    }
+    return sorted;
+  };
 
   const load = async () => {
     setLoading(true);
     setError("");
     try {
       const res = await api.get("/projects/");
-      setItems(res.data);
+      return applyLoaded(res.data);
     } catch (err) {
       setError(err.response?.data?.detail || "Gagal memuat projects");
+      return null;
     } finally {
       setLoading(false);
     }
@@ -56,27 +76,40 @@ export default function ManageProjects() {
 
   useEffect(() => {
     let cancelled = false;
-    api.get("/projects/")
+    api
+      .get("/projects/")
       .then((res) => {
-        if (!cancelled) setItems(res.data);
+        if (!cancelled) {
+          setItems(sortProjects(res.data));
+          if (Array.isArray(res.data) && res.data.length > 0) {
+            setBackendSupportsOrder(hasOrderField(res.data));
+          }
+        }
       })
       .catch((err) => {
-        if (!cancelled) setError(err.response?.data?.detail || "Gagal memuat projects");
+        if (!cancelled) {
+          setError(err.response?.data?.detail || "Gagal memuat projects");
+        }
       })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
-    return () => { cancelled = true; };
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const openComposer = () => {
-    setForm(EMPTY);
+    setForm({
+      ...EMPTY,
+      order: items.length + 1,
+    });
     setEditingId(null);
     setError("");
     setShowModal(true);
   };
 
-  const handleEdit = (p) => {
+  const handleEdit = (p, idx) => {
     setForm({
       title: p.title,
       slug: p.slug,
@@ -86,6 +119,7 @@ export default function ManageProjects() {
       image_url: p.image_url || "",
       demo_url: p.demo_url || "",
       repo_url: p.repo_url || "",
+      order: typeof p.order === "number" && p.order > 0 ? p.order : idx + 1,
       is_featured: p.is_featured,
       is_published: p.is_published,
     });
@@ -98,6 +132,10 @@ export default function ManageProjects() {
     const { name, value, type, checked } = e.target;
     if (type === "checkbox") {
       setForm((f) => ({ ...f, [name]: checked }));
+      return;
+    }
+    if (name === "order") {
+      setForm((f) => ({ ...f, order: value === "" ? "" : Number(value) }));
       return;
     }
     if (name === "title" && !editingId) {
@@ -143,6 +181,7 @@ export default function ManageProjects() {
     image_url: form.image_url || null,
     demo_url: form.demo_url || null,
     repo_url: form.repo_url || null,
+    order: Number(form.order) || 1,
     is_featured: form.is_featured,
     is_published: form.is_published,
   });
@@ -162,6 +201,96 @@ export default function ManageProjects() {
     } catch (err) {
       setError(err.response?.data?.detail || "Gagal menyimpan project");
     }
+  };
+
+  const persistReorder = async (nextItems) => {
+    if (reordering) return;
+    const previousItems = items;
+    const normalized = nextItems.map((item, idx) => ({
+      ...item,
+      order: idx + 1,
+    }));
+
+    setItems(normalized);
+    setReordering(true);
+    setError("");
+    setNotice("");
+
+    try {
+      const updates = normalized.filter((item) => {
+        const prev = previousItems.find((p) => p.id === item.id);
+        return !prev || prev.order !== item.order;
+      });
+
+      await Promise.all(
+        updates.map((item) => api.put(`/projects/${item.id}`, { order: item.order }))
+      );
+
+      const res = await api.get("/projects/");
+      const fresh = applyLoaded(res.data);
+
+      if (fresh.length > 0 && !hasOrderField(res.data)) {
+        setError(
+          "Backend belum memiliki kolom 'order' pada /projects/. Tambahkan kolom 'order' di repo backend agar urutan tersimpan permanen."
+        );
+      } else {
+        setNotice("Urutan tampil project diperbarui.");
+      }
+    } catch (err) {
+      setItems(previousItems);
+      setError(err.response?.data?.detail || "Gagal menyimpan urutan project");
+    } finally {
+      setReordering(false);
+    }
+  };
+
+  const moveToPosition = (fromIndex, toIndex) => {
+    if (
+      reordering ||
+      fromIndex === toIndex ||
+      fromIndex < 0 ||
+      toIndex < 0 ||
+      fromIndex >= items.length ||
+      toIndex >= items.length
+    ) {
+      return;
+    }
+    const next = [...items];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    persistReorder(next);
+  };
+
+  const handleDragStart = (e, idx) => {
+    if (reordering || e.target.closest("button, select, input")) {
+      e.preventDefault();
+      return;
+    }
+    setDragIndex(idx);
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", String(idx));
+  };
+
+  const handleDragOver = (e, idx) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = "move";
+    if (dragOverIndex !== idx) {
+      setDragOverIndex(idx);
+    }
+  };
+
+  const handleDrop = (e, targetIdx) => {
+    e.preventDefault();
+    const fromIdx = dragIndex;
+    setDragIndex(null);
+    setDragOverIndex(null);
+    if (fromIdx === null || fromIdx === targetIdx) return;
+    moveToPosition(fromIdx, targetIdx);
+  };
+
+  const handleDragEnd = () => {
+    setDragIndex(null);
+    setDragOverIndex(null);
   };
 
   const togglePublish = async (p) => {
@@ -205,21 +334,37 @@ export default function ManageProjects() {
           {notice} <span>TUTUP</span>
         </button>
       )}
+      {!loading && items.length > 0 && !backendSupportsOrder && !error && (
+        <div className="admin-notice" style={{ cursor: "default" }}>
+          <span>
+            Info: API backend <code>/projects/</code> belum mengirim field <code>order</code>.
+            Perbarui repo backend dengan kolom <code>order</code> agar perubahan urutan tersimpan permanen.
+          </span>
+        </div>
+      )}
 
       <section className="admin-panel project-table-panel">
         <div className="panel-title">
           <h2>Daftar project</h2>
-          <span>{items.length} TOTAL</span>
+          <span>
+            {reordering ? "MENYIMPAN URUTAN..." : `${items.length} TOTAL`}
+          </span>
         </div>
-        <div className="project-table">
+        <div className="project-order-hint">
+          Atur urutan tampil (1, 2, 3, dst.) dengan tarik baris, pilih nomor urutan, atau klik tombol ▲ / ▼.
+          Tiga project publik teratas tampil pertama di halaman utama.
+        </div>
+        <div className="project-table project-table-ordered">
           <div className="table-row table-head">
+            <span>URUTAN</span>
             <span>JUDUL</span>
             <span>SLUG</span>
             <span>STATUS</span>
-            <span>AKSI</span>
+            <span style={{ textAlign: "right" }}>AKSI</span>
           </div>
           {loading && (
             <div className="table-row">
+              <span />
               <strong style={{ color: "var(--muted)" }}>Memuat...</strong>
               <span />
               <span />
@@ -228,14 +373,67 @@ export default function ManageProjects() {
           )}
           {!loading && items.length === 0 && (
             <div className="table-row">
+              <span />
               <strong style={{ color: "var(--muted)" }}>Belum ada project.</strong>
               <span />
               <span />
               <span />
             </div>
           )}
-          {items.map((p) => (
-            <div className="table-row" key={p.id}>
+          {items.map((p, idx) => (
+            <div
+              className={`table-row project-draggable-row${
+                dragIndex === idx ? " is-dragging" : ""
+              }${dragOverIndex === idx && dragIndex !== idx ? " is-drag-over" : ""}`}
+              key={p.id}
+              draggable={!reordering}
+              onDragStart={(e) => handleDragStart(e, idx)}
+              onDragOver={(e) => handleDragOver(e, idx)}
+              onDrop={(e) => handleDrop(e, idx)}
+              onDragEnd={handleDragEnd}
+            >
+              <div className="project-order-cell">
+                <span
+                  className="project-drag-handle"
+                  title="Tarik untuk memindahkan urutan"
+                  aria-hidden="true"
+                >
+                  ⋮⋮
+                </span>
+                <select
+                  className="project-order-select"
+                  aria-label={`Urutan untuk ${p.title}`}
+                  value={idx + 1}
+                  disabled={reordering}
+                  onChange={(e) => moveToPosition(idx, Number(e.target.value) - 1)}
+                >
+                  {items.map((optItem, posIdx) => (
+                    <option key={optItem.id} value={posIdx + 1}>
+                      #{posIdx + 1}
+                    </option>
+                  ))}
+                </select>
+                <div className="project-order-arrows">
+                  <button
+                    type="button"
+                    onClick={() => moveToPosition(idx, idx - 1)}
+                    disabled={reordering || idx === 0}
+                    title="Naikkan urutan"
+                    aria-label={`Naikkan urutan ${p.title}`}
+                  >
+                    ▲
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => moveToPosition(idx, idx + 1)}
+                    disabled={reordering || idx === items.length - 1}
+                    title="Turunkan urutan"
+                    aria-label={`Turunkan urutan ${p.title}`}
+                  >
+                    ▼
+                  </button>
+                </div>
+              </div>
               <strong>
                 {p.title}
                 {p.is_featured && (
@@ -261,7 +459,13 @@ export default function ManageProjects() {
                   {p.category?.toUpperCase()}
                 </span>
               </strong>
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--muted)" }}>
+              <span
+                style={{
+                  fontFamily: "var(--font-mono)",
+                  fontSize: 10,
+                  color: "var(--muted)",
+                }}
+              >
                 {p.slug}
               </span>
               <button
@@ -273,7 +477,7 @@ export default function ManageProjects() {
                 {p.is_published ? "PUBLIK" : "DRAFT"}
               </button>
               <span className="table-actions">
-                <button type="button" onClick={() => handleEdit(p)}>
+                <button type="button" onClick={() => handleEdit(p, idx)}>
                   EDIT
                 </button>
                 <button type="button" onClick={() => handleDelete(p.id)}>
@@ -323,16 +527,30 @@ export default function ManageProjects() {
               />
             </label>
 
-            <label>
-              <span>KATEGORI</span>
-              <select name="category" value={form.category} onChange={handleChange}>
-                {CATEGORY_OPTIONS.map((c) => (
-                  <option key={c.value} value={c.value}>
-                    {c.label.toUpperCase()}
-                  </option>
-                ))}
-              </select>
-            </label>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 140px", gap: 12 }}>
+              <label>
+                <span>KATEGORI</span>
+                <select name="category" value={form.category} onChange={handleChange}>
+                  {CATEGORY_OPTIONS.map((c) => (
+                    <option key={c.value} value={c.value}>
+                      {c.label.toUpperCase()}
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <label>
+                <span>URUTAN (1 = PERTAMA)</span>
+                <input
+                  name="order"
+                  type="number"
+                  min="1"
+                  value={form.order}
+                  onChange={handleChange}
+                  required
+                />
+              </label>
+            </div>
 
             <label>
               <span>DESKRIPSI</span>

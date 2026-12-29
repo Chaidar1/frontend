@@ -249,7 +249,7 @@ export default function ManageExperiences() {
                 required
               />
             </label>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div className="form-grid-2">
               <label>
                 <span>TANGGAL MULAI</span>
                 <input

@@ -96,10 +96,7 @@ export default function ManageMessages() {
         </button>
       )}
 
-      <div
-        className="admin-panels"
-        style={{ gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1.2fr)", gap: 16 }}
-      >
+      <div className="admin-panels admin-panels-messages">
         <section className="admin-panel" style={{ padding: 0, overflow: "hidden" }}>
           <div className="panel-title" style={{ padding: "19px 22px", borderBottom: "1px solid var(--line)" }}>
             <h2>Kotak masuk</h2>
@@ -201,7 +198,7 @@ export default function ManageMessages() {
                 <h2 style={{ fontSize: 20, marginBottom: 8 }}>
                   {selected.subject ? selected.subject : `Pesan dari ${selected.name}`}
                 </h2>
-                <p style={{ fontSize: 12, color: "var(--muted)", margin: 0 }}>
+                <p style={{ fontSize: 12, color: "var(--muted)", margin: 0, overflowWrap: "anywhere" }}>
                   Dari{" "}
                   <strong style={{ color: "var(--cream)" }}>{selected.name}</strong>{" "}
                   &lt;{selected.email}&gt;
@@ -225,6 +222,7 @@ export default function ManageMessages() {
                     lineHeight: 1.7,
                     color: "var(--cream)",
                     whiteSpace: "pre-wrap",
+                    overflowWrap: "anywhere",
                     margin: 0,
                   }}
                 >
@@ -232,7 +230,7 @@ export default function ManageMessages() {
                 </p>
               </div>
 
-              <div style={{ display: "flex", gap: 10, paddingTop: 8 }}>
+              <div style={{ display: "flex", gap: 10, paddingTop: 8, flexWrap: "wrap" }}>
                 {/* PERUBAHAN: Hapus parameter subject jika kosong agar tidak muncul "Re: Pesan Anda" */}
                 <a
                   href={`mailto:${selected.email}${

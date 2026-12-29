@@ -276,50 +276,23 @@ export default function Dashboard() {
       )}
 
       {/* --- TOOLBAR HORIZONTAL (Di atas Statistik) --- */}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: 12,
-          background: "var(--panel)",
-          border: "1px solid var(--line)",
-          padding: "16px 20px",
-          overflowX: "auto",
-          width: "100%",
-        }}
-      >
-        <span
-          style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: 11,
-            color: "var(--muted)",
-            letterSpacing: "0.06em",
-            whiteSpace: "nowrap",
-            marginRight: 8,
-          }}
-        >
-          PENGATURAN CEPAT:
-        </span>
+      <div className="admin-quickbar">
+        <span className="admin-quickbar-label">PENGATURAN CEPAT:</span>
 
         {/* Grup Tombol CV */}
         {cvUrl ? (
-          <div style={{ display: "flex", gap: 8, flex: 1 }}>
+          <div className="admin-quickbar-group">
             <button
               type="button"
-              className="button outline"
-              style={{ flex: 1, minHeight: 44, fontSize: 12, padding: "0 16px" }}
+              className="button outline admin-quickbar-btn"
               onClick={() => setShowCvModal(true)}
             >
               UPDATE CV
             </button>
             <button
               type="button"
-              className="button outline"
+              className="button outline admin-quickbar-btn"
               style={{
-                flex: 1,
-                minHeight: 44,
-                fontSize: 12,
-                padding: "0 16px",
                 borderColor: "rgba(255,100,100,0.4)",
                 color: "#ff8888",
               }}
@@ -331,8 +304,7 @@ export default function Dashboard() {
         ) : (
           <button
             type="button"
-            className="button outline"
-            style={{ flex: 1, minHeight: 44, fontSize: 12, padding: "0 16px", whiteSpace: "nowrap" }}
+            className="button outline admin-quickbar-btn"
             onClick={() => setShowCvModal(true)}
           >
             + UPLOAD CV
@@ -342,8 +314,7 @@ export default function Dashboard() {
         {/* Tombol Hero */}
         <button
           type="button"
-          className="button outline"
-          style={{ flex: 1, minHeight: 44, fontSize: 12, padding: "0 16px", whiteSpace: "nowrap" }}
+          className="button outline admin-quickbar-btn"
           onClick={() => setShowHeroModal(true)}
         >
           {heroPhoto ? "GANTI FOTO HERO" : "+ TAMBAH FOTO HERO"}
@@ -352,8 +323,7 @@ export default function Dashboard() {
         {/* Tombol Edit Status */}
         <button
           type="button"
-          className="button outline"
-          style={{ flex: 1, minHeight: 44, fontSize: 12, padding: "0 16px", whiteSpace: "nowrap" }}
+          className="button outline admin-quickbar-btn"
           onClick={() => setShowStatusModal(true)}
         >
           EDIT STATUS

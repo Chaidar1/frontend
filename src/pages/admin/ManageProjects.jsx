@@ -516,7 +516,7 @@ export default function ManageProjects() {
               />
             </label>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 140px", gap: 12 }}>
+            <div className="form-grid-cat-order">
               <label>
                 <span>KATEGORI</span>
                 <select name="category" value={form.category} onChange={handleChange}>
@@ -571,7 +571,7 @@ export default function ManageProjects() {
               />
             </label>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div className="form-grid-2">
               <label>
                 <span>LIVE DEMO</span>
                 <input

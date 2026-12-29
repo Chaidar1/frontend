@@ -268,7 +268,7 @@ export default function ManageSkills() {
                 ))}
               </select>
             </label>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div className="form-grid-2">
               <label>
                 <span>PROFICIENCY (0-100)</span>
                 <input

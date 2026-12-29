@@ -77,8 +77,8 @@ export default function ManageSocials() {
         {loading ? <p className="muted">Memuat...</p> : (
           <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
             {PLATFORMS.map((p) => (
-              <div key={p.id} style={{ display: "flex", gap: 12, alignItems: "flex-end" }}>
-                <label style={{ flex: 1 }}>
+              <div key={p.id} className="social-row">
+                <label style={{ flex: 1, minWidth: 0 }}>
                   <span style={{ fontSize: 11, fontFamily: "var(--font-mono)", color: "var(--muted)" }}>{p.label}</span>
                   <input
                     name={p.id}

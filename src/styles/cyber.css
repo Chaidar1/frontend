@@ -74,6 +74,7 @@ html {
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
   color: var(--cream);
   font-family: "JetBrains Mono", monospace;
   font-size: 13px;
@@ -84,6 +85,7 @@ html {
 
 .brand-mark {
   display: inline-flex;
+  flex-shrink: 0;
   width: 36px;
   height: 36px;
   align-items: center;
@@ -135,6 +137,7 @@ html {
 
 .menu-button {
   display: none;
+  flex-shrink: 0;
   color: var(--gold);
   font-family: "JetBrains Mono", monospace;
   font-size: 12px;
@@ -205,8 +208,9 @@ html {
 }
 
 .status-chip {
+  max-width: 100%;
   min-height: 36px;
-  padding: 0 14px;
+  padding: 6px 14px;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -215,11 +219,13 @@ html {
   color: var(--gold);
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
+  line-height: 1.4;
   letter-spacing: 0.05em;
 }
 
 .status-dot,
 .online i {
+  flex-shrink: 0;
   width: 7px;
   height: 7px;
   border-radius: 50%;
@@ -446,7 +452,8 @@ html {
 
 .stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-left: 1px solid rgba(232, 185, 60, 0.12);
 }
 
 .stat {
@@ -459,8 +466,8 @@ html {
   border-right: 1px solid rgba(232, 185, 60, 0.12);
 }
 
-.stat:first-child {
-  border-left: 1px solid rgba(232, 185, 60, 0.12);
+.stat:nth-child(n + 5) {
+  border-top: 1px solid rgba(232, 185, 60, 0.12);
 }
 
 .stat strong {
@@ -527,7 +534,7 @@ html {
 
 .project-grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 24px;
 }
 
@@ -655,6 +662,7 @@ html {
 
 .project-info h3 {
   font-size: 23px;
+  overflow-wrap: anywhere;
 }
 
 .muted {
@@ -670,6 +678,7 @@ html {
 
 .project-role {
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .tag {
@@ -718,6 +727,7 @@ html {
 
 .experience-card h3 {
   font-size: 22px;
+  overflow-wrap: anywhere;
 }
 
 .experience-card ul {
@@ -735,6 +745,7 @@ html {
 .experience-card li {
   padding-left: 20px;
   position: relative;
+  overflow-wrap: anywhere;
 }
 
 .experience-card li::before {
@@ -795,7 +806,7 @@ html {
 .contact-panel {
   padding: 48px;
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 64px;
   border: 1px solid rgba(232, 185, 60, 0.4);
   background: linear-gradient(135deg, #171309, #0b0b10 62%);
@@ -803,6 +814,7 @@ html {
 
 .contact-copy,
 .contact-form {
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -811,6 +823,7 @@ html {
 
 .contact-links {
   width: 100%;
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -822,6 +835,7 @@ html {
   font-family: "JetBrains Mono", monospace;
   font-size: 11px;
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
 .contact-form {
@@ -1061,6 +1075,63 @@ html {
   display: grid;
   grid-template-columns: minmax(0, 1.7fr) minmax(270px, 0.8fr);
   gap: 16px;
+}
+
+.admin-panels-messages {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+}
+
+.admin-quickbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  padding: 16px 20px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.admin-quickbar-label {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  margin-right: 4px;
+}
+
+.admin-quickbar-group {
+  display: flex;
+  gap: 8px;
+  flex: 1 1 200px;
+}
+
+.admin-quickbar-btn {
+  flex: 1 1 160px;
+  min-height: 44px;
+  font-size: 12px;
+  padding: 0 16px;
+  white-space: nowrap;
+}
+
+.social-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-end;
+}
+
+.form-grid-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.form-grid-cat-order {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 140px;
+  gap: 12px;
 }
 
 .admin-panel {
@@ -1396,17 +1467,18 @@ html {
   .main-nav { gap: 16px; }
   .main-nav a { font-size: 10px; }
   .hero { grid-template-columns: 1fr 0.8fr; gap: 36px; }
-  .project-grid { grid-template-columns: repeat(2, 1fr); }
-  .skill-grid { grid-template-columns: repeat(2, 1fr); }
+  .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .skill-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-shell { grid-template-columns: 210px minmax(0, 1fr); }
-  .admin-stats { grid-template-columns: repeat(2, 1fr); }
-  .admin-panels { grid-template-columns: 1fr; }
+  .admin-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-panels,
+  .admin-panels-messages { grid-template-columns: minmax(0, 1fr); }
 }
 
 @media (max-width: 760px) {
   .content-wrap, .nav-wrap { width: min(100% - 32px, 1200px); }
   .site-header { position: relative; }
-  .nav-wrap { min-height: 64px; }
+  .nav-wrap { min-height: 64px; gap: 12px; }
   .nav-cta { display: none; }
   .menu-button { display: block; }
   .main-nav {
@@ -1433,27 +1505,29 @@ html {
   .hero {
     min-height: auto;
     padding-block: 44px 48px;
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 52px;
   }
-  .hero h1 { font-size: clamp(38px, 11vw, 54px); }
-  .profile-column { padding-inline: 14px; }
-  .stats { grid-template-columns: repeat(2, 1fr); }
-  .stat { min-height: 110px; border-bottom: 1px solid rgba(232, 185, 60, 0.12); }
+  .hero h1 { font-size: clamp(36px, 10.5vw, 54px); }
+  .profile-column { padding-inline: 22px; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat { min-height: 110px; }
+  .stat:nth-child(n + 3) { border-top: 1px solid rgba(232, 185, 60, 0.12); }
   .stat strong { font-size: 34px; }
   .section { padding-top: 76px; }
   .split-heading { align-items: flex-start; flex-direction: column; }
-  .project-grid, .background-grid { grid-template-columns: 1fr; }
-  .experience { grid-template-columns: 1fr; gap: 0; }
+  .project-grid, .background-grid { grid-template-columns: minmax(0, 1fr); }
+  .experience { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .sticky-heading { position: static; }
-  .contact-panel { padding: 28px 20px; grid-template-columns: 1fr; gap: 40px; }
+  .contact-panel { padding: 28px 20px; grid-template-columns: minmax(0, 1fr); gap: 40px; }
   .footer-inner { padding-block: 20px; align-items: flex-start; flex-direction: column; }
   .admin-shell { display: block; }
   .admin-sidebar {
     position: static;
     width: 100%;
     height: auto;
-    padding: 16px;
+    padding: 12px 16px;
+    gap: 12px;
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
@@ -1466,25 +1540,41 @@ html {
   }
   .admin-account { margin: 0; flex-direction: row; align-items: center; justify-content: space-between; }
   .admin-account span { display: none; }
+  .admin-account button { padding-top: 0; }
   .admin-main { padding: 24px 16px; }
   .admin-heading { align-items: flex-start; flex-direction: column; }
   .admin-heading h1 { font-size: 28px; }
   .admin-stats { grid-template-columns: 1fr 1fr; }
   .admin-stats article { min-height: 112px; padding: 16px; }
+  .admin-quickbar { padding: 14px 16px; }
+  .admin-quickbar-label { flex-basis: 100%; margin-right: 0; }
   .message-row { grid-template-columns: 1fr; gap: 8px; }
 }
 
+@media (max-width: 520px) {
+  .modal-backdrop { padding: 12px; }
+  .project-modal { padding: 22px 18px; gap: 16px; }
+  .project-modal h2 { font-size: 22px; }
+  .form-grid-2,
+  .form-grid-cat-order { grid-template-columns: minmax(0, 1fr); }
+  .social-row { flex-direction: column; align-items: stretch; }
+  .social-row .button { width: 100%; }
+}
+
 @media (max-width: 480px) {
-  .brand { font-size: 11px; }
-  .status-chip { font-size: 9px; }
+  .brand { font-size: 11px; gap: 8px; }
+  .brand-mark { width: 32px; height: 32px; font-size: 11px; }
+  .status-chip { font-size: 9px; padding: 6px 10px; }
+  .button-row { width: 100%; }
   .button-row .button { width: 100%; }
   .contact-form .button { width: 100%; }
-  .stats { grid-template-columns: 1fr 1fr; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat { padding: 20px 14px; }
   .stat span { font-size: 9px; }
+  .experience-card { padding: 20px; }
   .filter-row { width: 100%; display: grid; grid-template-columns: 1fr 1fr; }
-  .skill-grid { grid-template-columns: 1fr; }
-  .admin-stats { grid-template-columns: 1fr; }
+  .skill-grid { grid-template-columns: minmax(0, 1fr); }
+  .admin-stats { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ===== Album (Public) - EXACT DESIGN ===== */

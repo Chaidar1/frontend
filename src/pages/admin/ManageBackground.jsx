@@ -475,7 +475,7 @@ export default function ManageBackground() {
               />
             </label>
 
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div className="form-grid-2">
               <label>
                 <span>LINK URL</span>
                 <input

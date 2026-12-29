@@ -1513,7 +1513,7 @@ html {
 }
 
 .album-card.is-open {
-  grid-template-columns: 1fr;
+  grid-template-columns: minmax(0, 1fr);
   height: auto;
 }
 
@@ -1576,6 +1576,10 @@ html {
 /* Base Kotak Gambar */
 .album-tile {
   position: relative;
+  display: block;
+  padding: 0;
+  min-width: 0;
+  min-height: 0;
   border: 1px solid rgba(232, 185, 60, 0.3);
   background: #111117;
   cursor: pointer;
@@ -1585,9 +1589,12 @@ html {
 }
 
 .album-tile img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
   display: block;
   transition: transform 300ms ease, filter 300ms ease;
   filter: saturate(0.72) sepia(0.12);
@@ -1652,8 +1659,11 @@ html {
 .album-tile span {
   position: absolute;
   z-index: 2;
-  bottom: 9px;
-  left: 10px;
+  bottom: 8px;
+  left: 8px;
+  padding: 3px 7px;
+  background: rgba(7, 7, 10, 0.72);
+  border: 1px solid rgba(232, 185, 60, 0.25);
   color: var(--cream);
   font-family: "JetBrains Mono", monospace;
   font-size: 9px;
@@ -1679,6 +1689,9 @@ html {
 
 .album-viewer {
   grid-column: 1 / -1;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   padding: 28px 32px 32px;
   display: grid;
   grid-template-columns: minmax(0, 1.6fr) minmax(240px, 0.8fr);
@@ -1689,6 +1702,9 @@ html {
 
 .album-stage {
   position: relative;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
   aspect-ratio: 3 / 2;
   overflow: hidden;
   border: 1px solid rgba(232, 185, 60, 0.3);
@@ -1704,9 +1720,11 @@ html {
 }
 
 .album-stage img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: contain; 
+  object-fit: contain;
   display: block;
 }
 
@@ -1729,6 +1747,7 @@ html {
   top: 50%;
   width: 44px;
   height: 44px;
+  padding: 0;
   display: grid;
   place-items: center;
   transform: translateY(-50%);
@@ -1749,6 +1768,9 @@ html {
 }
 
 .album-detail {
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1760,16 +1782,21 @@ html {
   font-family: "Space Grotesk", sans-serif;
   font-size: 21px;
   line-height: 1.3;
+  overflow-wrap: anywhere;
 }
 
 .album-thumbnails {
   width: 100%;
+  min-width: 0;
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
 .album-thumbnails button {
+  position: relative;
+  width: 100%;
+  min-width: 0;
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border: 1px solid rgba(241, 235, 218, 0.2);
@@ -1777,6 +1804,15 @@ html {
   cursor: pointer;
   background: none;
   padding: 0;
+}
+
+.album-thumbnails button img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .album-thumbnails button.active {
@@ -1792,55 +1828,114 @@ html {
 
 @media (max-width: 980px) {
   .album-card {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     height: auto;
-    min-height: 380px;
+    min-height: 0;
   }
   .album-summary {
     border-right: 0;
     border-bottom: 1px solid var(--line);
   }
+  .album-mosaic {
+    height: 360px;
+  }
   .album-viewer {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    padding: 20px;
+    gap: 20px;
   }
   .album-detail {
     border-left: 0;
     border-top: 1px solid var(--line);
+    padding-top: 18px;
   }
   .album-stage {
-    min-height: 280px;
+    aspect-ratio: 4 / 3;
+    min-height: 0;
   }
 }
 
 @media (max-width: 640px) {
   .album-summary {
-    padding: 24px 20px;
-  }
-  .album-detail {
-    padding: 24px 20px;
+    padding: 22px 16px;
   }
   .album-summary h3 {
     font-size: 20px;
   }
+  .album-open-button {
+    width: 100%;
+  }
+  .album-mosaic {
+    height: auto;
+    min-height: 0;
+    padding: 12px;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+  }
+  .album-tile {
+    height: auto;
+    aspect-ratio: 4 / 3;
+  }
+  /* Foto 01 tampil lebar penuh agar foto grup/landscape tidak terpotong */
+  .album-tile:nth-child(1) {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    aspect-ratio: 4 / 3;
+  }
+  /* Foto 02 & 03 berdampingan rapi di bawah dengan rasio 4:3 */
+  .album-tile:nth-child(2) {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .album-tile:nth-child(3) {
+    grid-column: 2;
+    grid-row: auto;
+  }
+  /* Sembunyikan slot placeholder kosong di mobile jika sudah ada foto */
+  .album-mosaic-items-1 .album-tile-placeholder,
+  .album-mosaic-items-2 .album-tile-placeholder {
+    display: none;
+  }
+  .album-mosaic-items-2 .album-tile:nth-child(1),
+  .album-mosaic-items-2 .album-tile:nth-child(2) {
+    grid-column: auto;
+    aspect-ratio: 4 / 3;
+  }
+  .album-mosaic-empty {
+    grid-template-columns: 1fr;
+  }
+  .album-mosaic-empty .album-tile-placeholder {
+    grid-column: 1;
+    grid-row: auto;
+    min-height: 150px;
+  }
+  .album-viewer {
+    padding: 14px;
+    gap: 16px;
+  }
+  .album-stage {
+    aspect-ratio: 4 / 3;
+    min-height: 0;
+  }
+  .album-detail {
+    padding: 16px 0 0;
+  }
+  .album-detail h4 {
+    font-size: 17px;
+  }
+  .album-thumbnails {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
   .album-arrow {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
     font-size: 20px;
   }
-  .album-arrow.previous { left: 10px; }
-  .album-arrow.next { right: 10px; }
-  .album-mosaic {
-    min-height: 220px;
-  }
-  .album-mosaic-3 { grid-template-columns: 1fr; grid-template-rows: auto; }
-  .album-mosaic-3 .album-tile:first-child { grid-row: auto; }
-  .album-mosaic-5, .album-mosaic-6, .album-mosaic-7, .album-mosaic-8 {
-    grid-template-columns: 1fr 1fr;
-    grid-template-rows: auto auto auto;
-  }
-  .album-mosaic-5 .album-tile, .album-mosaic-6 .album-tile, .album-mosaic-7 .album-tile, .album-mosaic-8 .album-tile {
-    grid-column: auto !important;
-    grid-row: auto !important;
+  .album-arrow.previous { left: 8px; }
+  .album-arrow.next { right: 8px; }
+  .close-album {
+    width: 100%;
   }
 }
 

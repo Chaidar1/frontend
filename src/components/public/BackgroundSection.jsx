@@ -96,7 +96,11 @@ export default function BackgroundSection() {
       }
     }
 
-    return <div className="album-mosaic">{elements}</div>;
+    return (
+      <div className={`album-mosaic album-mosaic-items-${Math.min(total, maxRender)}`}>
+        {elements}
+      </div>
+    );
   };
 
   return (

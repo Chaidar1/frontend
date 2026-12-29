@@ -1,7 +1,7 @@
 import { useState } from "react";
 import useFetch from "../../hooks/useFetch";
 import { resolveImageUrl } from "../../services/api";
-import { sortProjects } from "../../utils/sortProjects";
+import { getVisibleTechStack, sortProjects } from "../../utils/sortProjects";
 
 const CATEGORIES = [
   { value: "all", label: "Semua" },
@@ -72,7 +72,9 @@ export default function ProjectsSection() {
       )}
 
       <div className="project-grid">
-        {displayed.map((p, idx) => (
+        {displayed.map((p, idx) => {
+          const visibleTags = getVisibleTechStack(p.tech_stack);
+          return (
           <article className="project-card" key={p.id}>
             <div className="project-visual">
               <div className="window-dots">
@@ -104,9 +106,9 @@ export default function ProjectsSection() {
               <h3>{p.title}</h3>
               {p.description && <p className="muted">{p.description}</p>}
               {p.slug && <p className="project-role">/{p.slug}</p>}
-              {p.tech_stack?.length > 0 && (
+              {visibleTags.length > 0 && (
                 <div className="tag-row">
-                  {p.tech_stack.map((tag) => (
+                  {visibleTags.map((tag) => (
                     <span className="tag" key={tag}>
                       {tag}
                     </span>
@@ -127,7 +129,8 @@ export default function ProjectsSection() {
               </div>
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
 
       {hasMore && (

@@ -1,7 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import api, { resolveImageUrl } from "../../services/api";
 import AdminLayout from "../../components/admin/AdminLayout";
-import { sortProjects } from "../../utils/sortProjects";
+import {
+  getProjectOrder,
+  getVisibleTechStack,
+  sortProjects,
+  withOrderTag,
+} from "../../utils/sortProjects";
 
 const EMPTY = {
   title: "",
@@ -32,13 +37,8 @@ function slugify(text) {
     .replace(/-+/g, "-");
 }
 
-function hasOrderField(list) {
-  return Array.isArray(list) && list.length > 0 && typeof list[0]?.order === "number";
-}
-
 export default function ManageProjects() {
   const [items, setItems] = useState([]);
-  const [backendSupportsOrder, setBackendSupportsOrder] = useState(true);
   const [form, setForm] = useState(EMPTY);
   const [editingId, setEditingId] = useState(null);
   const [showModal, setShowModal] = useState(false);
@@ -51,21 +51,14 @@ export default function ManageProjects() {
   const [dragOverIndex, setDragOverIndex] = useState(null);
   const fileInputRef = useRef(null);
 
-  const applyLoaded = (data) => {
-    const sorted = sortProjects(data);
-    setItems(sorted);
-    if (Array.isArray(data) && data.length > 0) {
-      setBackendSupportsOrder(hasOrderField(data));
-    }
-    return sorted;
-  };
-
   const load = async () => {
     setLoading(true);
     setError("");
     try {
       const res = await api.get("/projects/");
-      return applyLoaded(res.data);
+      const sorted = sortProjects(res.data);
+      setItems(sorted);
+      return sorted;
     } catch (err) {
       setError(err.response?.data?.detail || "Gagal memuat projects");
       return null;
@@ -81,9 +74,6 @@ export default function ManageProjects() {
       .then((res) => {
         if (!cancelled) {
           setItems(sortProjects(res.data));
-          if (Array.isArray(res.data) && res.data.length > 0) {
-            setBackendSupportsOrder(hasOrderField(res.data));
-          }
         }
       })
       .catch((err) => {
@@ -115,11 +105,11 @@ export default function ManageProjects() {
       slug: p.slug,
       category: p.category || "fullstack",
       description: p.description || "",
-      tech_stack: (p.tech_stack || []).join(", "),
+      tech_stack: getVisibleTechStack(p.tech_stack).join(", "),
       image_url: p.image_url || "",
       demo_url: p.demo_url || "",
       repo_url: p.repo_url || "",
-      order: typeof p.order === "number" && p.order > 0 ? p.order : idx + 1,
+      order: getProjectOrder(p) ?? idx + 1,
       is_featured: p.is_featured,
       is_published: p.is_published,
     });
@@ -169,22 +159,27 @@ export default function ManageProjects() {
     }
   };
 
-  const buildPayload = () => ({
-    title: form.title,
-    slug: form.slug,
-    category: form.category,
-    description: form.description || null,
-    tech_stack: form.tech_stack
+  const buildPayload = () => {
+    const orderNum = Math.max(1, Number(form.order) || 1);
+    const parsedStack = form.tech_stack
       .split(",")
       .map((s) => s.trim())
-      .filter(Boolean),
-    image_url: form.image_url || null,
-    demo_url: form.demo_url || null,
-    repo_url: form.repo_url || null,
-    order: Number(form.order) || 1,
-    is_featured: form.is_featured,
-    is_published: form.is_published,
-  });
+      .filter(Boolean);
+
+    return {
+      title: form.title,
+      slug: form.slug,
+      category: form.category,
+      description: form.description || null,
+      tech_stack: withOrderTag(parsedStack, orderNum),
+      image_url: form.image_url || null,
+      demo_url: form.demo_url || null,
+      repo_url: form.repo_url || null,
+      order: orderNum,
+      is_featured: form.is_featured,
+      is_published: form.is_published,
+    };
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -206,10 +201,14 @@ export default function ManageProjects() {
   const persistReorder = async (nextItems) => {
     if (reordering) return;
     const previousItems = items;
-    const normalized = nextItems.map((item, idx) => ({
-      ...item,
-      order: idx + 1,
-    }));
+    const normalized = nextItems.map((item, idx) => {
+      const targetOrder = idx + 1;
+      return {
+        ...item,
+        order: targetOrder,
+        tech_stack: withOrderTag(item.tech_stack, targetOrder),
+      };
+    });
 
     setItems(normalized);
     setReordering(true);
@@ -219,23 +218,21 @@ export default function ManageProjects() {
     try {
       const updates = normalized.filter((item) => {
         const prev = previousItems.find((p) => p.id === item.id);
-        return !prev || prev.order !== item.order;
+        return !prev || getProjectOrder(prev) !== item.order;
       });
 
       await Promise.all(
-        updates.map((item) => api.put(`/projects/${item.id}`, { order: item.order }))
+        updates.map((item) =>
+          api.put(`/projects/${item.id}`, {
+            order: item.order,
+            tech_stack: item.tech_stack,
+          })
+        )
       );
 
       const res = await api.get("/projects/");
-      const fresh = applyLoaded(res.data);
-
-      if (fresh.length > 0 && !hasOrderField(res.data)) {
-        setError(
-          "Backend belum memiliki kolom 'order' pada /projects/. Tambahkan kolom 'order' di repo backend agar urutan tersimpan permanen."
-        );
-      } else {
-        setNotice("Urutan tampil project diperbarui.");
-      }
+      setItems(sortProjects(res.data));
+      setNotice("Urutan tampil project diperbarui.");
     } catch (err) {
       setItems(previousItems);
       setError(err.response?.data?.detail || "Gagal menyimpan urutan project");
@@ -333,14 +330,6 @@ export default function ManageProjects() {
         <button className="admin-notice" type="button" onClick={() => setNotice("")}>
           {notice} <span>TUTUP</span>
         </button>
-      )}
-      {!loading && items.length > 0 && !backendSupportsOrder && !error && (
-        <div className="admin-notice" style={{ cursor: "default" }}>
-          <span>
-            Info: API backend <code>/projects/</code> belum mengirim field <code>order</code>.
-            Perbarui repo backend dengan kolom <code>order</code> agar perubahan urutan tersimpan permanen.
-          </span>
-        </div>
       )}
 
       <section className="admin-panel project-table-panel">
